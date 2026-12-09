@@ -1,2 +1,1 @@
-# zgjedhjet_lokale
-Projektligj per listë qytetare e kandidatëve të pavarur
+# Projektligj per një listë qytetare për kandidatë të pavarur
