@@ -94,12 +94,12 @@ function verifySignatureHeaders(sheet) {
 
 function showPublicSigners(language) {
   const messages = language === 'sq' ? {
-    title: 'Nënshkruesit publikë',
+    title: 'Nenshkruan',
     empty: 'Këtu do të shfaqen nënshkruesit që zgjedhin të renditen publikisht.',
     error: 'Lista e nënshkruesve është përkohësisht e padisponueshme.',
     dateFormat: 'dd.MM.yyyy',
   } : {
-    title: 'Public signers',
+    title: 'Signed',
     empty: 'Signers who choose to be listed publicly will appear here.',
     error: 'The signer list is temporarily unavailable.',
     dateFormat: 'dd MMM yyyy',
@@ -109,11 +109,13 @@ function showPublicSigners(language) {
     const sheet = getSignatureSheet();
     const rowCount = sheet.getLastRow() - 1;
     const rows = rowCount > 0 ? sheet.getRange(2, 1, rowCount, signatureHeaders.length).getValues() : [];
+    const containsEmail = /[^\s@]+@[^\s@]+\.[^\s@]+/;
     const entries = rows
       .filter(([signedAt, firstName, lastName, , , consent]) =>
         consent === true && signedAt instanceof Date && !isNaN(signedAt.getTime()) &&
         typeof firstName === 'string' && firstName.trim() &&
-        typeof lastName === 'string' && lastName.trim())
+        typeof lastName === 'string' && lastName.trim() &&
+        !containsEmail.test(`${firstName} ${lastName}`))
       .sort(([a], [b]) => b - a)
       .map(([signedAt, firstName, lastName]) => {
         const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;' };

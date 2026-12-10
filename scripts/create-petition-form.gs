@@ -45,8 +45,8 @@ function createPetitionForm() {
 function configurePetitionForm(form) {
   form
     .setDescription([
-      'Duke dërguar këtë formular, shprehni vullnetarisht mbështetjen për peticionin për listat e kandidatëve të pavarur për këshillat bashkiakë. Emri dhe mbiemri juaj përdoren për të regjistruar mbështetjen tuaj.',
-      'By submitting this form, you voluntarily support the petition for lists of independent candidates for municipal councils. Your first and last names are used to record your support.',
+      'Duke dërguar këtë formular, shprehni vullnetarisht mbështetjen për peticionin për listat e kandidatëve të pavarur për këshillat bashkiakë.',
+      'By submitting this form, you voluntarily support the petition for lists of independent candidates for municipal councils.',
     ].join('\n\n'))
     .setConfirmationMessage('Faleminderit për mbështetjen. / Thank you for your support.')
     .setCollectEmail(false)
