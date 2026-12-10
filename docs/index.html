@@ -33,6 +33,9 @@
             <a class="button" href="#peticioni">Lexo peticionin</a>
             <a class="button button-outline" href="#nenshkrimi">Nënshkruaj peticionin</a>
           </div>
+          <a class="button proposal-link" href="./projektligji-zgjedhjet-lokale.docx" download>
+            DOKUMENTI I PROJEKTLIGJIT <span>DOCX</span>
+          </a>
         </div>
         <dl class="petition-details">
           <div>
@@ -94,6 +97,31 @@
         <section id="nenshkrimi" class="signing" aria-labelledby="titulli-nenshkrimit">
           <h2 id="titulli-nenshkrimit">Nënshkruaj dhe bëhu pjesë e kësaj nisme qytetare!</h2>
           <p>Nënshkrimi i këtij peticioni është shprehje vullnetare e mbështetjes publike për këtë propozim.</p>
+          <form class="signature-form" data-signature-form method="post" aria-describedby="perdorimi-i-te-dhenave" novalidate hidden>
+            <input type="hidden" name="language" value="sq">
+            <input type="hidden" name="submission_id">
+            <div class="signature-fields">
+              <label>
+                Emri
+                <input name="first_name" autocomplete="given-name" maxlength="100" required
+                  data-invalid="Shkruani emrin tuaj.">
+              </label>
+              <label>
+                Mbiemri
+                <input name="last_name" autocomplete="family-name" maxlength="100" required
+                  data-invalid="Shkruani mbiemrin tuaj.">
+              </label>
+              <label>
+                Adresa e emailit (opsionale)
+                <input type="email" name="email" autocomplete="email" maxlength="254"
+                  pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
+                  data-invalid="Shkruani një adresë të vlefshme emaili.">
+              </label>
+            </div>
+            <p id="perdorimi-i-te-dhenave" class="signature-note">Emri dhe mbiemri juaj përdoren për të regjistruar mbështetjen tuaj.</p>
+            <button type="submit" class="button" data-pending="Po dërgohet nënshkrimi…">Dërgo nënshkrimin</button>
+            <p class="signature-status" role="status"></p>
+          </form>
           <div class="petition-form" data-petition-form hidden>
             <iframe title="Formulari i nënshkrimit të peticionit" loading="lazy" referrerpolicy="no-referrer"></iframe>
             <a href="#">Hap formularin në Google Forms</a>

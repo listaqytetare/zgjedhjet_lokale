@@ -45,8 +45,8 @@ function createPetitionForm() {
 function configurePetitionForm(form) {
   form
     .setDescription([
-      'Duke dërguar këtë formular, shprehni vullnetarisht mbështetjen për peticionin për listat e kandidatëve të pavarur për këshillat bashkiakë. Emri, mbiemri dhe emaili juaj përdoren për të regjistruar mbështetjen tuaj dhe për t’ju kontaktuar për çështje që lidhen me nënshkrimin. Për pyetje ose tërheqje të nënshkrimit, kontaktoni Prof. Dr. Kristaq Kume në kkume09@gmail.com.',
-      'By submitting this form, you voluntarily support the petition for lists of independent candidates for municipal councils. Your first name, last name, and email address are used to record your support and contact you about your signature. For questions or to withdraw your signature, contact Prof. Dr. Kristaq Kume at kkume09@gmail.com.',
+      'Duke dërguar këtë formular, shprehni vullnetarisht mbështetjen për peticionin për listat e kandidatëve të pavarur për këshillat bashkiakë. Emri dhe mbiemri juaj përdoren për të regjistruar mbështetjen tuaj.',
+      'By submitting this form, you voluntarily support the petition for lists of independent candidates for municipal councils. Your first and last names are used to record your support.',
     ].join('\n\n'))
     .setConfirmationMessage('Faleminderit për mbështetjen. / Thank you for your support.')
     .setCollectEmail(false)
@@ -63,8 +63,9 @@ function configurePetitionForm(form) {
 
   fields.forEach((title, index) => {
     const item = existingItems[index]?.asTextItem() ?? form.addTextItem();
-    item.setTitle(title).setRequired(true);
-    if (index === fields.length - 1) {
+    const isEmail = index === fields.length - 1;
+    item.setTitle(title).setRequired(!isEmail);
+    if (isEmail) {
       item.setValidation(emailValidation);
     }
   });

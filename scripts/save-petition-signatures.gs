@@ -1,0 +1,118 @@
+const signatureTab = 'Website signatures';
+const signatureHeaders = ['Timestamp', 'First name', 'Last name', 'Email address', 'Submission ID'];
+const signatureSheetProperty = 'PETITION_WEBSITE_SPREADSHEET_ID';
+
+function configurePetitionSignatureWebApp() {
+  const spreadsheetId = PropertiesService.getUserProperties().getProperty('PETITION_SPREADSHEET_ID');
+  if (!spreadsheetId) {
+    throw new Error('Run this function in the Apps Script project that created the petition response spreadsheet, using the same Google account.');
+  }
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const spreadsheet = SpreadsheetApp.openById(spreadsheetId);
+    const sheet = spreadsheet.getSheetByName(signatureTab) || spreadsheet.insertSheet(signatureTab);
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(signatureHeaders);
+      sheet.setFrozenRows(1);
+    }
+    verifySignatureHeaders(sheet);
+    SpreadsheetApp.flush();
+    PropertiesService.getScriptProperties().setProperty(signatureSheetProperty, spreadsheetId);
+    console.log('Website signatures: ' + spreadsheet.getUrl() + '#gid=' + sheet.getSheetId());
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet(event) {
+  return signatureResult(event?.parameter?.language === 'en' ? 'en' : 'sq', 'open');
+}
+
+function doPost(event) {
+  const fields = event?.parameter || {};
+  const language = fields.language === 'en' ? 'en' : 'sq';
+  const firstName = (fields.first_name || '').trim();
+  const lastName = (fields.last_name || '').trim();
+  const email = (fields.email || '').trim();
+  const submissionId = fields.submission_id || '';
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const validId = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+  if (!firstName || firstName.length > 100 || !lastName || lastName.length > 100 ||
+      (email && (email.length > 254 || !validEmail.test(email))) || !validId.test(submissionId)) {
+    return signatureResult(language, 'invalid');
+  }
+
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    const spreadsheetId = PropertiesService.getScriptProperties().getProperty(signatureSheetProperty);
+    const sheet = SpreadsheetApp.openById(spreadsheetId).getSheetByName(signatureTab);
+    verifySignatureHeaders(sheet);
+
+    const rowCount = sheet.getLastRow() - 1;
+    const previous = rowCount > 0 && sheet.getRange(2, signatureHeaders.length, rowCount, 1)
+      .createTextFinder(submissionId).matchEntireCell(true).findNext();
+
+    if (!previous) {
+      // Keep user-entered values beginning with formula characters as text.
+      const inputs = [firstName, lastName, email].map(value => /^[=+\-@]/.test(value) ? "'" + value : value);
+      sheet.appendRow([new Date(), ...inputs, submissionId]);
+      SpreadsheetApp.flush();
+    }
+    return signatureResult(language, 'saved');
+  } catch {
+    console.error('The website signature could not be saved.');
+    return signatureResult(language, 'error');
+  } finally {
+    if (lock.hasLock()) lock.releaseLock();
+  }
+}
+
+function verifySignatureHeaders(sheet) {
+  const [headers] = sheet.getRange(1, 1, 1, signatureHeaders.length).getValues();
+  if (!signatureHeaders.every((header, index) => headers[index] === header)) {
+    throw new Error('The Website signatures tab has unexpected column headers.');
+  }
+}
+
+function signatureResult(language, result) {
+  const messages = language === 'sq' ? {
+    open: 'Nënshkruani në faqen e peticionit.',
+    saved: 'Nënshkrimi juaj u regjistrua. Faleminderit për mbështetjen!',
+    invalid: 'Kontrolloni emrin, mbiemrin dhe adresën e emailit nëse e keni dhënë, pastaj provoni përsëri.',
+    error: 'Nuk mundëm të konfirmojmë nënshkrimin. Kthehuni te formulari dhe provoni përsëri.',
+    back: 'Kthehu te peticioni',
+    page: '#nenshkrimi',
+  } : {
+    open: 'Sign on the petition website.',
+    saved: 'Your signature was recorded. Thank you for your support!',
+    invalid: 'Check your first name, last name, and email address if you entered one, then try again.',
+    error: 'We could not confirm your signature. Go back to the form and try again.',
+    back: 'Back to the petition',
+    page: 'en.html#signing',
+  };
+  const site = 'https://listaqytetare.github.io/zgjedhjet_lokale/';
+
+  return HtmlService.createHtmlOutput(`
+    <!doctype html>
+    <html lang="${language}">
+      <head>
+        <base target="_top">
+        <style>
+          body { max-width: 40rem; margin: 3rem auto; padding: 0 1.25rem;
+            background: #f7f5f2; color: #211b1b; font: 1.0625rem/1.6 system-ui, sans-serif; }
+          h1 { font: 700 2rem/1.25 Georgia, serif; }
+          a { color: #761722; }
+        </style>
+      </head>
+      <body>
+        <main>
+          <h1>${messages[result]}</h1>
+          <a href="${site}${messages.page}">${messages.back}</a>
+        </main>
+      </body>
+    </html>
+  `).setTitle(messages[result]).addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}

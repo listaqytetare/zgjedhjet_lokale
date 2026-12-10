@@ -1,4 +1,50 @@
+// Set this to the Google Apps Script web app's deployment URL ending in /exec.
+const signatureWebAppUrl = '';
 const petitionFormUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSebcTm8ivDA4Os6ECXAouf1_p6XDwkcu8ifrlenXnP1-B94wA/viewform';
+
+function showSignatureForm() {
+  const isWebApp = /^https:\/\/script\.google\.com\/(?:a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/;
+  if (!isWebApp.test(signatureWebAppUrl)) return false;
+
+  const form = document.querySelector('[data-signature-form]');
+  const fields = [...form.querySelectorAll('.signature-fields input')];
+  const button = form.querySelector('button');
+  const status = form.querySelector('[role="status"]');
+
+  form.action = signatureWebAppUrl;
+  form.elements.namedItem('submission_id').value ||= crypto.randomUUID();
+  form.addEventListener('submit', event => {
+    if (button.disabled) {
+      event.preventDefault();
+      return;
+    }
+
+    fields.forEach(field => field.removeAttribute('aria-invalid'));
+    const invalid = fields.find(field => (field.required && !field.value.trim()) || !field.validity.valid);
+    if (invalid) {
+      event.preventDefault();
+      invalid.setAttribute('aria-invalid', 'true');
+      status.textContent = invalid.dataset.invalid;
+      invalid.focus();
+      return;
+    }
+
+    button.disabled = true;
+    status.textContent = button.dataset.pending;
+  });
+
+  // A visitor returning with the Back button can retry the same submission.
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      button.disabled = false;
+      status.textContent = '';
+    }
+  });
+
+  document.querySelector('[data-form-fallback]').hidden = true;
+  form.hidden = false;
+  return true;
+}
 
 function showPetitionForm() {
   if (!petitionFormUrl) return;
@@ -26,4 +72,6 @@ function showPetitionForm() {
   fallback.hidden = true;
 }
 
-showPetitionForm();
+if (!showSignatureForm()) {
+  showPetitionForm();
+}

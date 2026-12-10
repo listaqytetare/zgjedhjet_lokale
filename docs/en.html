@@ -33,6 +33,9 @@
             <a class="button" href="#petition">Read the petition</a>
             <a class="button button-outline" href="#signing">Sign the petition</a>
           </div>
+          <a class="button proposal-link" href="./projektligji-zgjedhjet-lokale.docx" download>
+            THE PROPOSAL DOCUMENT <span>DOCX</span>
+          </a>
         </div>
         <dl class="petition-details">
           <div>
@@ -94,6 +97,31 @@
         <section id="signing" class="signing" aria-labelledby="signing-title">
           <h2 id="signing-title">Sign and be part of this citizens' initiative!</h2>
           <p>Signing this petition is a voluntary expression of public support for this proposal.</p>
+          <form class="signature-form" data-signature-form method="post" aria-describedby="signature-data-use" novalidate hidden>
+            <input type="hidden" name="language" value="en">
+            <input type="hidden" name="submission_id">
+            <div class="signature-fields">
+              <label>
+                First name
+                <input name="first_name" autocomplete="given-name" maxlength="100" required
+                  data-invalid="Enter your first name.">
+              </label>
+              <label>
+                Last name
+                <input name="last_name" autocomplete="family-name" maxlength="100" required
+                  data-invalid="Enter your last name.">
+              </label>
+              <label>
+                Email address (optional)
+                <input type="email" name="email" autocomplete="email" maxlength="254"
+                  pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
+                  data-invalid="Enter a valid email address.">
+              </label>
+            </div>
+            <p id="signature-data-use" class="signature-note">Your first and last names are used to record your support.</p>
+            <button type="submit" class="button" data-pending="Submitting your signature…">Submit signature</button>
+            <p class="signature-status" role="status"></p>
+          </form>
           <div class="petition-form" data-petition-form hidden>
             <iframe title="Petition signing form" loading="lazy" referrerpolicy="no-referrer"></iframe>
             <a href="#">Open the form in Google Forms</a>
