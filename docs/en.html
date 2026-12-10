@@ -100,6 +100,13 @@
           <form class="signature-form" data-signature-form method="post" aria-describedby="signature-data-use" novalidate hidden>
             <input type="hidden" name="language" value="en">
             <input type="hidden" name="submission_id">
+            <fieldset class="signature-consent">
+              <legend>Would you like your first and last names to appear publicly on this page?</legend>
+              <label>
+                <input type="checkbox" name="publish_name" value="yes">
+                <span>Yes, I agree to show my first name, last name, and signing date on the public list.</span>
+              </label>
+            </fieldset>
             <div class="signature-fields">
               <label>
                 First name
@@ -111,12 +118,15 @@
                 <input name="last_name" autocomplete="family-name" maxlength="100" required
                   data-invalid="Enter your last name.">
               </label>
-              <label>
-                Email address (optional)
-                <input type="email" name="email" autocomplete="email" maxlength="254"
-                  pattern="[^\s@]+@[^\s@]+\.[^\s@]+"
-                  data-invalid="Enter a valid email address.">
-              </label>
+              <div class="signature-email">
+                <label>
+                  Email address (optional)
+                  <input type="email" name="email" autocomplete="email" maxlength="254"
+                    pattern="[^\s@]+@[^\s@]+\.[^\s@]+" aria-describedby="optional-email"
+                    data-invalid="Enter a valid email address.">
+                </label>
+                <p id="optional-email">You can sign the petition without entering an email address.</p>
+              </div>
             </div>
             <p id="signature-data-use" class="signature-note">Your first and last names are used to record your support.</p>
             <button type="submit" class="button" data-pending="Submitting your signature…">Submit signature</button>
@@ -130,6 +140,10 @@
           <a class="contact-link" href="mailto:kkume09@gmail.com">kkume09@gmail.com</a>
         </section>
       </article>
+      <aside class="public-signers" aria-labelledby="public-signers-title" data-public-signers hidden>
+        <h2 id="public-signers-title">Public signers</h2>
+        <iframe title="Signer names and dates" loading="lazy" referrerpolicy="no-referrer"></iframe>
+      </aside>
     </div>
   </main>
 </body>

@@ -66,7 +66,9 @@ function configurePetitionForm(form) {
     const isEmail = index === fields.length - 1;
     item.setTitle(title).setRequired(!isEmail);
     if (isEmail) {
-      item.setValidation(emailValidation);
+      item
+        .setHelpText('Mund ta nënshkruani peticionin pa dhënë adresën e emailit.\nYou can sign the petition without entering an email address.')
+        .setValidation(emailValidation);
     }
   });
 }
